@@ -1,12 +1,12 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\MainController;
+use App\Http\Controllers\ArticleController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [MainController::class, 'index'])->name('home');
+Route::get('/', [ArticleController::class, 'index'])->name('home');
 
-Route::get('/galery/{article}', [MainController::class, 'galery'])
+Route::get('/galery/{article}', [ArticleController::class, 'galery'])
     ->whereNumber('article')
     ->name('galery');
 

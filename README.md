@@ -15,7 +15,7 @@ docker compose build
 docker compose run --rm app composer install --no-interaction
 docker compose run --rm app php artisan key:generate
 docker compose run --rm app touch database/database.sqlite
-docker compose run --rm app php artisan migrate
+docker compose run --rm app php artisan migrate --seed
 docker compose up -d
 ```
 
