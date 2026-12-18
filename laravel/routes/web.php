@@ -2,17 +2,20 @@
 
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
-|
-*/
-
 Route::get('/', function () {
-    return view('welcome');
-});
+    return view('home');
+})->name('home');
+
+Route::get('/about', function () {
+    return view('about');
+})->name('about');
+
+Route::get('/contacts', function () {
+    $contacts = [
+        ['label' => 'Электронная почта', 'value' => 'study@example.com'],
+        ['label' => 'Автор проекта', 'value' => 'Акобян Нуне Акобовна'],
+        ['label' => 'Учебная группа', 'value' => '251-321'],
+    ];
+
+    return view('contacts', ['contacts' => $contacts]);
+})->name('contacts');

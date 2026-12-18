@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title') — {{ config('app.name') }}</title>
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-content">
+            <a class="brand" href="{{ route('home') }}">Веб-практика<span>.</span></a>
+            <nav aria-label="Основное меню">
+                <a href="{{ route('home') }}" @class(['active' => request()->routeIs('home')]) @if(request()->routeIs('home')) aria-current="page" @endif>Главная</a>
+                <a href="{{ route('about') }}" @class(['active' => request()->routeIs('about')]) @if(request()->routeIs('about')) aria-current="page" @endif>О нас</a>
+                <a href="{{ route('contacts') }}" @class(['active' => request()->routeIs('contacts')]) @if(request()->routeIs('contacts')) aria-current="page" @endif>Контакты</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        @yield('content')
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-content">
+            <span>Акобян Нуне Акобовна</span>
+            <span>Группа 251-321</span>
+        </div>
+    </footer>
+</body>
+</html>
