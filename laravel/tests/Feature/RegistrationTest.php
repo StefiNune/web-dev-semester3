@@ -112,7 +112,7 @@ class RegistrationTest extends TestCase
             'tokenable_id' => $user->id,
             'name' => 'web-session',
         ]);
-        $this->get(route('articles.create'))->assertOk();
+        $this->get(route('articles.create'))->assertForbidden();
 
         $csrfBeforeLogout = session()->token();
 

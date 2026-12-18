@@ -15,7 +15,10 @@
                 <a href="{{ route('about') }}" @class(['active' => request()->routeIs('about')]) @if(request()->routeIs('about')) aria-current="page" @endif>О нас</a>
                 <a href="{{ route('contacts') }}" @class(['active' => request()->routeIs('contacts')]) @if(request()->routeIs('contacts')) aria-current="page" @endif>Контакты</a>
                 @auth
-                    <span class="account-name">{{ auth()->user()->name }}</span>
+                    @can('create', \App\Models\Article::class)
+                        <a href="{{ route('articles.create') }}" @class(['active' => request()->routeIs('articles.create')])>Создать новость</a>
+                    @endcan
+                    <span class="account-name">{{ auth()->user()->name }} · {{ auth()->user()->role?->name ?? 'Без роли' }}</span>
                     <form class="logout-form" method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button class="logout-button" type="submit">Выйти</button>

@@ -2,6 +2,11 @@
 
 return [
 
+    'moderator' => [
+        'email' => env('MODERATOR_EMAIL', 'moderator@example.com'),
+        'password' => env('MODERATOR_PASSWORD'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults

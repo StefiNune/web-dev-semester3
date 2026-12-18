@@ -14,7 +14,7 @@ class CommentCrudTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->actingAs(User::factory()->create(), 'web');
+        $this->actingAs(User::factory()->moderator()->create(), 'web');
     }
 
     public function test_factory_creates_comment_with_article_relationship(): void

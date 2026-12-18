@@ -12,6 +12,8 @@ class ArticleController extends Controller
 {
     public function index(): View
     {
+        $this->authorize('viewAny', Article::class);
+
         $articles = Article::query()
             ->withCount('comments')
             ->orderByDesc('date')
@@ -23,6 +25,8 @@ class ArticleController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', Article::class);
+
         return view('articles.create', [
             'article' => new Article(['date' => now()->toDateString()]),
             'images' => Article::IMAGE_PAIRS,
@@ -31,6 +35,8 @@ class ArticleController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $this->authorize('create', Article::class);
+
         $article = Article::create($this->validateArticle($request));
 
         return redirect()->route('articles.show', $article)
@@ -39,11 +45,15 @@ class ArticleController extends Controller
 
     public function show(Article $article): View
     {
+        $this->authorize('view', $article);
+
         return view('galery', ['article' => $article->load('comments')]);
     }
 
     public function edit(Article $article): View
     {
+        $this->authorize('update', $article);
+
         return view('articles.edit', [
             'article' => $article,
             'images' => Article::IMAGE_PAIRS,
@@ -52,6 +62,8 @@ class ArticleController extends Controller
 
     public function update(Request $request, Article $article): RedirectResponse
     {
+        $this->authorize('update', $article);
+
         $article->update($this->validateArticle($request));
 
         return redirect()->route('articles.show', $article)
@@ -60,6 +72,8 @@ class ArticleController extends Controller
 
     public function destroy(Article $article): RedirectResponse
     {
+        $this->authorize('delete', $article);
+
         $article->delete();
 
         return redirect()->route('home')

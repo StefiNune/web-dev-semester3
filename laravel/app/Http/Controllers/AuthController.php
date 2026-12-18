@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,11 +46,14 @@ class AuthController extends Controller
             'max' => 'Поле должно содержать не более :max символов.',
         ]);
 
-        User::create([
+        $user = new User([
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
         ]);
+
+        $user->role()->associate(Role::firstOrCreate(['slug' => Role::READER], ['name' => 'Читатель']));
+        $user->save();
 
         return redirect()->route('login')
             ->with('status', 'Регистрация завершена. Войдите в аккаунт.');

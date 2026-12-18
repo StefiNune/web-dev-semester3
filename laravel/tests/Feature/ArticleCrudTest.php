@@ -13,7 +13,7 @@ class ArticleCrudTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->actingAs(User::factory()->create(), 'web');
+        $this->actingAs(User::factory()->moderator()->create(), 'web');
     }
 
     public function test_news_is_paginated(): void
