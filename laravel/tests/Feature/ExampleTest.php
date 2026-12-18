@@ -8,12 +8,44 @@ class ExampleTest extends TestCase
 {
     public function test_the_application_returns_a_successful_response(): void
     {
-        $this->get('/')
-            ->assertOk()
+        $response = $this->get('/');
+
+        $response->assertOk()
             ->assertViewIs('home')
             ->assertSee('Добро пожаловать')
             ->assertSee('Акобян Нуне Акобовна')
-            ->assertSee('251-321');
+            ->assertSee('251-321')
+            ->assertViewHas('articles', fn ($articles) => count($articles) === 6);
+
+        foreach ($response->viewData('articles') as $index => $article) {
+            $response->assertSee($article['name'])
+                ->assertSee($article['date'])
+                ->assertSee(asset($article['preview_image']))
+                ->assertSee(route('galery', ['article' => $index + 1]));
+        }
+
+        $response->assertSee('It is a long established fact');
+    }
+
+    public function test_gallery_displays_the_full_image_of_each_article(): void
+    {
+        $articles = json_decode(file_get_contents(public_path('articles.json')), true);
+
+        foreach ($articles as $index => $article) {
+            $this->get(route('galery', ['article' => $index + 1]))
+                ->assertOk()
+                ->assertViewIs('galery')
+                ->assertViewHas('article', $article)
+                ->assertSee(asset($article['full_image']))
+                ->assertSee($article['name']);
+        }
+    }
+
+    public function test_gallery_returns_404_for_missing_article(): void
+    {
+        $this->get('/galery/0')->assertNotFound();
+        $this->get('/galery/999')->assertNotFound();
+        $this->get('/galery/invalid')->assertNotFound();
     }
 
     public function test_about_page_uses_the_shared_layout(): void
