@@ -12,5 +12,6 @@
         </figure>
         <p class="article-description">{{ $article->description }}</p>
         @include('articles.actions')
+        @include('comments.list')
     </article>
 @endsection

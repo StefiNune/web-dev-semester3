@@ -1,0 +1,19 @@
+<section class="comments-section" id="comments">
+    <div class="comments-heading">
+        <h2>Комментарии ({{ $article->comments->count() }})</h2>
+        <a class="button" href="{{ route('articles.comments.create', $article) }}">Добавить комментарий</a>
+    </div>
+
+    @forelse ($article->comments as $comment)
+        <article class="comment-card" id="comment-{{ $comment->id }}">
+            <div class="comment-meta">
+                <a class="comment-author" href="{{ route('articles.comments.show', [$article, $comment]) }}">{{ $comment->author }}</a>
+                <time datetime="{{ $comment->created_at->toAtomString() }}">{{ $comment->created_at->format('d.m.Y H:i') }}</time>
+            </div>
+            <p class="comment-body">{{ $comment->body }}</p>
+            @include('comments.actions')
+        </article>
+    @empty
+        <p>Пока нет комментариев. Оставьте первый!</p>
+    @endforelse
+</section>

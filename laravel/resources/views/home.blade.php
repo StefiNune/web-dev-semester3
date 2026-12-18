@@ -19,6 +19,7 @@
                         <h2>{{ $article->name }}</h2>
                         <p>{{ $article->short_desc ?? \Illuminate\Support\Str::limit($article->description, 150) }}</p>
                         <a class="text-link" href="{{ route('galery', ['article' => $article]) }}">Подробнее →</a>
+                        <a class="comment-count" href="{{ route('articles.show', $article) }}#comments">Комментарии: {{ $article->comments_count }}</a>
                         @include('articles.actions')
                     </div>
                 </article>

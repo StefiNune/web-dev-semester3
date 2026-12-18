@@ -254,3 +254,16 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .pagination a, .pagination span { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; min-height: 42px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: #fff; text-decoration: none; }
 .pagination .pagination-current { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 650; }
 .pagination .pagination-disabled { color: #697d8b; background: transparent; }
+
+.comments-section { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); }
+.comments-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 22px; }
+.comments-heading h2 { font-size: 1.65rem; color: var(--ink); margin: 0; }
+.comment-card { padding: 18px 22px; border: 1px solid var(--border); border-radius: 10px; margin: 14px 0; background: #f7fafb; }
+.comment-meta { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 10px; }
+.comment-author { font-weight: 700; color: var(--ink); text-decoration: none; }
+.comment-author:hover { text-decoration: underline; }
+.comment-meta time { font-size: .85rem; color: #586b78; }
+.comment-body { margin: 0; max-width: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-card .article-actions { margin-top: 14px; padding-top: 12px; }
+.comment-count { display: inline-block; margin-top: 8px; color: #586b78; font-size: .9rem; text-decoration: none; }
+.comment-count:hover { color: var(--accent); text-decoration: underline; }

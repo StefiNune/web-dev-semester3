@@ -13,6 +13,7 @@ class ArticleController extends Controller
     public function index(): View
     {
         $articles = Article::query()
+            ->withCount('comments')
             ->orderByDesc('date')
             ->orderByDesc('id')
             ->paginate(5);
@@ -38,7 +39,7 @@ class ArticleController extends Controller
 
     public function show(Article $article): View
     {
-        return view('galery', ['article' => $article]);
+        return view('galery', ['article' => $article->load('comments')]);
     }
 
     public function edit(Article $article): View
