@@ -197,3 +197,31 @@ dd { margin: 0; overflow-wrap: anywhere; }
     border-radius: 8px;
 }
 .article-description { max-width: 75ch; }
+
+.registration-card { max-width: 700px; margin-inline: auto; }
+.registration-form { max-width: 480px; display: grid; gap: 22px; margin-top: 32px; }
+.form-field { display: grid; gap: 6px; }
+.form-field label { color: var(--ink); font-weight: 650; }
+.form-field input {
+    width: 100%;
+    min-height: 48px;
+    padding: 11px 14px;
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #aebfca;
+    border-radius: 6px;
+}
+.form-field input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.form-field input[aria-invalid="true"] { border-color: #b42318; }
+.field-hint { color: #586b78; font-size: .9rem; }
+.field-error { color: #b42318; font-size: .9rem; }
+.registration-form .button {
+    justify-self: start;
+    border: 0;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+    margin-top: 6px;
+}
+.registration-form .button:focus-visible { outline: 3px solid #e6a23c; outline-offset: 4px; }
