@@ -20,7 +20,12 @@
     </header>
 
     <main class="container main-content">
-        @yield('content')
+        <div class="main-inner">
+            @if (session('status'))
+                <div class="status-message" role="status">{{ session('status') }}</div>
+            @endif
+            @yield('content')
+        </div>
     </main>
 
     <footer class="site-footer">

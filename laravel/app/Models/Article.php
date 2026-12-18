@@ -9,6 +9,11 @@ class Article extends Model
 {
     use HasFactory;
 
+    public const IMAGE_PAIRS = [
+        'preview.jpg' => 'full.jpeg',
+        'preview_2.jpg' => 'full_2.jpeg',
+    ];
+
     protected $fillable = [
         'name',
         'date',

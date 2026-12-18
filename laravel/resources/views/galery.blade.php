@@ -11,5 +11,6 @@
             <img src="{{ asset($article->full_image) }}" alt="{{ $article->name }}">
         </figure>
         <p class="article-description">{{ $article->description }}</p>
+        @include('articles.actions')
     </article>
 @endsection

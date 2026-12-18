@@ -4,7 +4,7 @@
 
 @section('content')
     <section class="news">
-        <h1>Новости</h1>
+        <div class="news-heading"><h1>Новости</h1><a class="button" href="{{ route('articles.create') }}">+ Создать статью</a></div>
         <p class="lead">Добро пожаловать на Веб-практику! Здесь собраны статьи нашего учебного сайта.</p>
 
         <div class="article-grid">
@@ -19,11 +19,13 @@
                         <h2>{{ $article->name }}</h2>
                         <p>{{ $article->short_desc ?? \Illuminate\Support\Str::limit($article->description, 150) }}</p>
                         <a class="text-link" href="{{ route('galery', ['article' => $article]) }}">Подробнее →</a>
+                        @include('articles.actions')
                     </div>
                 </article>
             @empty
                 <p>Пока нет опубликованных статей.</p>
             @endforelse
         </div>
+        {{ $articles->links('pagination.site') }}
     </section>
 @endsection

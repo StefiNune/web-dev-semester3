@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ArticleController extends Controller
@@ -12,13 +15,81 @@ class ArticleController extends Controller
         $articles = Article::query()
             ->orderByDesc('date')
             ->orderByDesc('id')
-            ->get();
+            ->paginate(5);
 
         return view('home', ['articles' => $articles]);
     }
 
-    public function galery(Article $article): View
+    public function create(): View
+    {
+        return view('articles.create', [
+            'article' => new Article(['date' => now()->toDateString()]),
+            'images' => Article::IMAGE_PAIRS,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $article = Article::create($this->validateArticle($request));
+
+        return redirect()->route('articles.show', $article)
+            ->with('status', 'Статья создана.');
+    }
+
+    public function show(Article $article): View
     {
         return view('galery', ['article' => $article]);
+    }
+
+    public function edit(Article $article): View
+    {
+        return view('articles.edit', [
+            'article' => $article,
+            'images' => Article::IMAGE_PAIRS,
+        ]);
+    }
+
+    public function update(Request $request, Article $article): RedirectResponse
+    {
+        $article->update($this->validateArticle($request));
+
+        return redirect()->route('articles.show', $article)
+            ->with('status', 'Изменения сохранены.');
+    }
+
+    public function destroy(Article $article): RedirectResponse
+    {
+        $article->delete();
+
+        return redirect()->route('home')
+            ->with('status', 'Статья удалена.');
+    }
+
+    private function validateArticle(Request $request): array
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'date' => ['required', 'date_format:Y-m-d'],
+            'preview_image' => ['required', 'string', Rule::in(array_keys(Article::IMAGE_PAIRS))],
+            'short_desc' => ['nullable', 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:10000'],
+        ], [
+            'required' => 'Заполните поле «:attribute».',
+            'string' => 'Поле «:attribute» должно быть текстом.',
+            'max' => 'Поле «:attribute» должно содержать не более :max символов.',
+            'date_format' => 'Укажите дату в формате ГГГГ-ММ-ДД.',
+            'in' => 'Выберите изображение из списка.',
+        ], [
+            'name' => 'Название',
+            'date' => 'Дата',
+            'preview_image' => 'Изображение',
+            'short_desc' => 'Краткое описание',
+            'description' => 'Текст статьи',
+        ]);
+
+        $data['short_desc'] = $data['short_desc'] ?? null;
+        $data['full_image'] = Article::IMAGE_PAIRS[$data['preview_image']];
+
+        return $data;
     }
 }
