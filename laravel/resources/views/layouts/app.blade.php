@@ -14,7 +14,16 @@
                 <a href="{{ route('home') }}" @class(['active' => request()->routeIs('home')]) @if(request()->routeIs('home')) aria-current="page" @endif>Главная</a>
                 <a href="{{ route('about') }}" @class(['active' => request()->routeIs('about')]) @if(request()->routeIs('about')) aria-current="page" @endif>О нас</a>
                 <a href="{{ route('contacts') }}" @class(['active' => request()->routeIs('contacts')]) @if(request()->routeIs('contacts')) aria-current="page" @endif>Контакты</a>
-                <a href="{{ route('signin') }}" @class(['active' => request()->routeIs('signin')]) @if(request()->routeIs('signin')) aria-current="page" @endif>Регистрация</a>
+                @auth
+                    <span class="account-name">{{ auth()->user()->name }}</span>
+                    <form class="logout-form" method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="logout-button" type="submit">Выйти</button>
+                    </form>
+                @else
+                    <a href="{{ route('signin') }}" @class(['active' => request()->routeIs('signin')])>Регистрация</a>
+                    <a href="{{ route('login') }}" @class(['active' => request()->routeIs('login')])>Войти</a>
+                @endauth
             </nav>
         </div>
     </header>

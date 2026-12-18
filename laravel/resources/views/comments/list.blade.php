@@ -1,7 +1,11 @@
 <section class="comments-section" id="comments">
     <div class="comments-heading">
         <h2>Комментарии ({{ $article->comments->count() }})</h2>
-        <a class="button" href="{{ route('articles.comments.create', $article) }}">Добавить комментарий</a>
+        @auth
+            <a class="button" href="{{ route('articles.comments.create', $article) }}">Добавить комментарий</a>
+        @else
+            <a class="text-link" href="{{ route('login') }}">Войдите, чтобы оставить комментарий</a>
+        @endauth
     </div>
 
     @forelse ($article->comments as $comment)

@@ -4,7 +4,7 @@
 
 @section('content')
     <section class="news">
-        <div class="news-heading"><h1>Новости</h1><a class="button" href="{{ route('articles.create') }}">+ Создать статью</a></div>
+        <div class="news-heading"><h1>Новости</h1>@auth<a class="button" href="{{ route('articles.create') }}">+ Создать статью</a>@endauth</div>
         <p class="lead">Добро пожаловать на Веб-практику! Здесь собраны статьи нашего учебного сайта.</p>
 
         <div class="article-grid">

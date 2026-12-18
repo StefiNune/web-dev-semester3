@@ -11,9 +11,18 @@ Route::get('/galery/{article}', [ArticleController::class, 'show'])
     ->whereNumber('article')
     ->name('galery');
 
-Route::resource('articles', ArticleController::class);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::resource('articles', ArticleController::class)->except(['index', 'show']);
+    Route::scopeBindings()->group(function () {
+        Route::resource('articles.comments', CommentController::class)->except(['index', 'show']);
+    });
+
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+Route::resource('articles', ArticleController::class)->only(['index', 'show']);
 Route::scopeBindings()->group(function () {
-    Route::resource('articles.comments', CommentController::class);
+    Route::resource('articles.comments', CommentController::class)->only(['index', 'show']);
 });
 
 Route::get('/about', function () {
@@ -30,5 +39,9 @@ Route::get('/contacts', function () {
     return view('contacts', ['contacts' => $contacts]);
 })->name('contacts');
 
-Route::get('/signin', [AuthController::class, 'create'])->name('signin');
-Route::post('/signin', [AuthController::class, 'registration'])->name('signin.registration');
+Route::middleware('guest')->group(function () {
+    Route::get('/signin', [AuthController::class, 'create'])->name('signin');
+    Route::post('/signin', [AuthController::class, 'registration'])->name('signin.registration');
+    Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'authenticate'])->name('login.authenticate');
+});
