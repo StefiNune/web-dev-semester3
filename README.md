@@ -1,3 +1,24 @@
 # web-dev-semester3
-лабораторные работы по серверной веб-разработке 
+
+лабораторные работы по серверной веб-разработке
 Акобян Нуне Акобовна 251-321
+
+## Laravel — домашнее задание № 1 (lr3)
+
+Проект находится в каталоге `laravel`. Для запуска нужна работающая Docker Desktop.
+
+При первом запуске из корня репозитория в PowerShell:
+
+```powershell
+if (-not (Test-Path laravel/.env)) { Copy-Item laravel/.env.example laravel/.env }
+docker compose build
+docker compose run --rm app composer install --no-interaction
+docker compose run --rm app php artisan key:generate
+docker compose run --rm app touch database/database.sqlite
+docker compose run --rm app php artisan migrate
+docker compose up -d
+```
+
+При следующих запусках достаточно `docker compose up -d`.
+
+Страница проекта: http://127.0.0.1:8001/.
