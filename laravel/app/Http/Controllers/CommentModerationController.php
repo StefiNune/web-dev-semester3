@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Comment;
+use App\Support\ArticleCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -36,6 +37,10 @@ class CommentModerationController extends Controller
             ->update(['is_approved' => $approved]);
 
         abort_unless($changed, 409, 'Этот комментарий уже проверен.');
+
+        if ($approved) {
+            ArticleCache::commentsChanged($comment->article_id);
+        }
 
         return redirect()->route('moderation.index')->with('status',
             $approved ? 'Комментарий опубликован.' : 'Комментарий отклонён.'

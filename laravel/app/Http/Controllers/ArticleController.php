@@ -8,9 +8,12 @@ use App\Models\Article;
 use App\Models\Role;
 use App\Models\User;
 use App\Notifications\ArticlePublished;
+use App\Support\ArticleCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
@@ -22,11 +25,21 @@ class ArticleController extends Controller
     {
         $this->authorize('viewAny', Article::class);
 
-        $articles = Article::query()
-            ->withCount('approvedComments as comments_count')
-            ->orderByDesc('date')
-            ->orderByDesc('id')
-            ->paginate(5);
+        $page = Paginator::resolveCurrentPage();
+        $key = ArticleCache::pageKey($page);
+        $articles = Cache::remember($key, now()->addMinutes(10), fn () =>
+            Article::query()
+                ->withCount('approvedComments as comments_count')
+                ->orderByDesc('date')
+                ->orderByDesc('id')
+                ->paginate(ArticleCache::PER_PAGE, ['*'], 'page', $page)
+        );
+
+        if ($page > $articles->lastPage()) {
+            Cache::forget($key);
+        }
+        // Главная и /articles используют одни данные, но разные ссылки.
+        $articles->withPath(request()->url());
 
         return view('home', ['articles' => $articles]);
     }
@@ -58,6 +71,7 @@ class ArticleController extends Controller
             return $article;
         });
 
+        ArticleCache::forgetPages();
         NewArticleEvent::dispatch($article);
 
         $moderatorIds = User::whereRelation('role', 'slug', Role::MODERATOR)->pluck('id');
@@ -68,11 +82,17 @@ class ArticleController extends Controller
         return redirect()->route('articles.show', $article)->with('status', 'Статья создана.');
     }
 
-    public function show(Article $article): View
+    public function show(string $article): View
     {
+        $id = filter_var($article, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        abort_if($id === false, 404);
+
+        $article = Cache::rememberForever(ArticleCache::detailKey($id), fn () =>
+            Article::with('approvedComments')->findOrFail($id)
+        );
         $this->authorize('view', $article);
 
-        return view('galery', ['article' => $article->load('approvedComments')]);
+        return view('galery', compact('article'));
     }
 
     public function edit(Article $article): View
@@ -90,6 +110,7 @@ class ArticleController extends Controller
         $this->authorize('update', $article);
 
         $article->update($this->validateArticle($request));
+        Cache::flush();
 
         return redirect()->route('articles.show', $article)
             ->with('status', 'Изменения сохранены.');
@@ -105,6 +126,7 @@ class ArticleController extends Controller
                 ->delete();
             $article->delete();
         });
+        Cache::flush();
 
         return redirect()->route('home')
             ->with('status', 'Статья удалена.');

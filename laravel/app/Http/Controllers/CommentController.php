@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\Comment;
+use App\Support\ArticleCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -65,6 +66,7 @@ class CommentController extends Controller
         $comment->fill($this->validateComment($request));
         $comment->is_approved = null;
         $comment->save();
+        ArticleCache::commentsChanged($article->id);
 
         return redirect()->to(route('articles.show', $article) . '#comments')
             ->with('comment_status', true)
@@ -76,6 +78,9 @@ class CommentController extends Controller
         $this->authorize('delete', $comment);
 
         $comment->delete();
+        if ($comment->is_approved) {
+            ArticleCache::commentsChanged($article->id);
+        }
 
         return redirect()->to(route('articles.show', $article) . '#comments')
             ->with('comment_status', true)
