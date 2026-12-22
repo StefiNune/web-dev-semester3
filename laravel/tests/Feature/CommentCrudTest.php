@@ -69,7 +69,8 @@ class CommentCrudTest extends TestCase
 
         $this->assertDatabaseHas('comments', [
             'article_id' => $article->id,
-            'author' => 'Анна',
+            'author' => auth()->user()->name,
+            'user_id' => auth()->id(),
             'body' => 'Интересная статья!',
         ]);
         $this->assertDatabaseCount('comments', 1);
@@ -92,7 +93,8 @@ class CommentCrudTest extends TestCase
 
         $this->assertDatabaseHas('comments', [
             'id' => $comment->id,
-            'author' => 'Мария',
+            'author' => $comment->author,
+            'user_id' => $comment->user_id,
             'body' => 'Обновлённый комментарий.',
             'article_id' => $article->id,
         ]);
@@ -113,12 +115,12 @@ class CommentCrudTest extends TestCase
         $this->from(route('articles.comments.create', $article))
             ->post(route('articles.comments.store', $article), $invalid)
             ->assertRedirect(route('articles.comments.create', $article))
-            ->assertSessionHasErrors(['author', 'body']);
+            ->assertSessionHasErrors(['body']);
 
         $this->from(route('articles.comments.edit', [$article, $comment]))
             ->put(route('articles.comments.update', [$article, $comment]), $invalid)
             ->assertRedirect(route('articles.comments.edit', [$article, $comment]))
-            ->assertSessionHasErrors(['author', 'body']);
+            ->assertSessionHasErrors(['body']);
 
         $this->assertSame($comment->body, $comment->fresh()->body);
         $this->assertDatabaseCount('comments', 1);

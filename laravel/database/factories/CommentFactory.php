@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Article;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -14,7 +15,8 @@ class CommentFactory extends Factory
     {
         return [
             'article_id' => Article::factory(),
-            'author' => $this->faker->name(),
+            'user_id' => User::factory(),
+            'author' => fn (array $attributes) => User::findOrFail($attributes['user_id'])->name,
             'body' => $this->faker->paragraph(2),
         ];
     }

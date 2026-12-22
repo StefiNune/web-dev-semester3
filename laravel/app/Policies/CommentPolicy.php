@@ -28,11 +28,13 @@ class CommentPolicy
 
     public function update(User $user, Comment $comment): Response
     {
-        return Response::deny('Редактирование комментариев доступно только модератору.');
+        return $comment->user_id === $user->id
+            ? Response::allow()
+            : Response::deny('Управлять комментарием могут только автор и модератор.');
     }
 
     public function delete(User $user, Comment $comment): Response
     {
-        return Response::deny('Удаление комментариев доступно только модератору.');
+        return $this->update($user, $comment);
     }
 }

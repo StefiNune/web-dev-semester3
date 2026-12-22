@@ -81,11 +81,57 @@ class RoleAuthorizationTest extends TestCase
         $this->put(route('articles.update', $article), [])->assertForbidden();
         $this->delete(route('articles.destroy', $article))->assertForbidden();
         $this->get(route('articles.comments.edit', [$article, $comment]))->assertForbidden()
-            ->assertSee('У вас нет прав модератора.');
+            ->assertSee('Управлять комментарием могут только автор и модератор.');
         $this->put(route('articles.comments.update', [$article, $comment]), [])->assertForbidden();
         $this->delete(route('articles.comments.destroy', [$article, $comment]))->assertForbidden();
         $this->assertModelExists($article);
         $this->assertModelExists($comment);
+    }
+
+    public function test_reader_can_manage_only_own_comments_even_when_names_match(): void
+    {
+        $reader = User::factory()->create(['name' => 'Анна']);
+        $other = User::factory()->create(['name' => 'Анна']);
+        $article = Article::factory()->create();
+        $this->actingAs($reader, 'web');
+        $this->post(route('articles.comments.store', $article), [
+            'user_id' => $other->id,
+            'author' => 'Подмена',
+            'body' => 'Первый текст',
+        ])->assertRedirect();
+
+        $comment = $reader->comments()->sole();
+        $this->assertTrue($comment->user->is($reader));
+        $this->assertSame($reader->name, $comment->author);
+        $edit = route('articles.comments.edit', [$article, $comment]);
+        $url = route('articles.comments.show', [$article, $comment]);
+        $this->get($url)->assertSee($edit)->assertSee('Удалить');
+        $this->get($edit)->assertOk()->assertDontSee('name="author"', false);
+        $this->put($url, ['body' => 'Новый текст', 'user_id' => $other->id])->assertRedirect();
+        $this->assertSame('Новый текст', $comment->refresh()->body);
+        $this->assertTrue($comment->user->is($reader));
+
+        // Sanctum хранит пользователя до конца запроса. Начинаем отдельную сессию.
+        auth()->forgetGuards();
+        $this->actingAs($other, 'web');
+        $this->get($url)->assertOk()->assertDontSee($edit)->assertDontSee('Удалить');
+        $this->get($edit)->assertForbidden();
+        $this->put($url, ['body' => 'Подмена'])->assertForbidden();
+        $this->delete($url)->assertForbidden();
+        auth()->forgetGuards();
+        $this->actingAs($reader, 'web')->delete($url)->assertRedirect();
+        $this->assertModelMissing($comment);
+    }
+
+    public function test_unlinked_comment_remains_under_moderator_control(): void
+    {
+        $comment = Comment::factory()->create();
+        $comment->user->delete();
+        $this->assertNull($comment->refresh()->user_id);
+        $reader = User::factory()->create(['name' => $comment->author]);
+        $this->assertFalse($reader->can('update', $comment));
+        $this->assertFalse($reader->can('delete', $comment));
+        $this->assertTrue(User::factory()->moderator()->create()->can('update', $comment));
     }
 
     public function test_gate_before_grants_moderator_access(): void

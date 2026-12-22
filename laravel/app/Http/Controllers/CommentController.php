@@ -31,7 +31,10 @@ class CommentController extends Controller
     {
         $this->authorize('create', Comment::class);
 
-        $article->comments()->create($this->validateComment($request));
+        $comment = new Comment($this->validateComment($request));
+        $comment->user()->associate($request->user());
+        $comment->author = $request->user()->name;
+        $article->comments()->save($comment);
 
         return redirect()->to(route('articles.show', $article) . '#comments')
             ->with('status', 'Комментарий добавлен.');
@@ -46,7 +49,7 @@ class CommentController extends Controller
 
     public function edit(Article $article, Comment $comment): View
     {
-        $this->authorize('moderate');
+        $this->authorize('update', $comment);
 
         return view('comments.edit', compact('article', 'comment'));
     }
@@ -74,14 +77,12 @@ class CommentController extends Controller
     private function validateComment(Request $request): array
     {
         return $request->validate([
-            'author' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string', 'max:2000'],
         ], [
             'required' => 'Заполните поле «:attribute».',
             'string' => 'Поле «:attribute» должно быть текстом.',
             'max' => 'Поле «:attribute» должно содержать не более :max символов.',
         ], [
-            'author' => 'Имя автора',
             'body' => 'Комментарий',
         ]);
     }

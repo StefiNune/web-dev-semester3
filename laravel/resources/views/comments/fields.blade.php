@@ -1,9 +1,4 @@
-<div class="form-field">
-    <label for="author">Имя автора</label>
-    <input id="author" name="author" type="text" value="{{ old('author', $comment->author) }}" maxlength="255" required
-           @error('author') aria-invalid="true" aria-describedby="author-error" @enderror>
-    @error('author') <span id="author-error" class="field-error" role="alert">{{ $message }}</span> @enderror
-</div>
+<p>Автор — {{ $comment->exists ? $comment->author : auth()->user()->name }}</p>
 
 <div class="form-field">
     <label for="body">Комментарий</label>
