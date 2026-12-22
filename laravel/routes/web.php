@@ -11,6 +11,7 @@ Route::get('/', [ArticleController::class, 'index'])->name('home');
 
 Route::get('/galery/{article}', [ArticleController::class, 'show'])
     ->whereNumber('article')
+    ->middleware('article.view')
     ->name('galery');
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -31,7 +32,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
-Route::resource('articles', ArticleController::class)->only(['index', 'show']);
+Route::resource('articles', ArticleController::class)->only(['index']);
+Route::get('/articles/{article}', [ArticleController::class, 'show'])
+    ->whereNumber('article')
+    ->middleware('article.view')
+    ->name('articles.show');
 Route::scopeBindings()->group(function () {
     Route::resource('articles.comments', CommentController::class)->only(['index', 'show']);
 });

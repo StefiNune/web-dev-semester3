@@ -196,3 +196,15 @@ docker compose exec app php artisan tinker --execute='dump(DB::table("cache")->w
 ```
 
 Для проверки срока хранения, пагинации и сброса кэша без изменения данных сайта выполните `docker compose exec app php artisan test --filter ArticleCacheTest`.
+
+## Лабораторная работа № 14 — статистика за день
+
+Для обновления настроенного проекта с ЛР № 13 выполните `docker compose exec app php artisan migrate`. Параметры SMTP и адреса модераторов используются те же, что в ЛР № 8.
+
+1. Откройте несколько статей. Посредник `RecordArticleView` сохраняет URL без параметров запроса в таблице `article_views` после успешного GET-запроса по адресу `/articles/{article}` или `/galery/{article}`. Повторные просмотры учитываются, в том числе при попадании в кэш.
+2. Добавьте комментарий. Отчёт учитывает все сохранённые комментарии, созданные сегодня, независимо от статуса модерации. Границы дня определяются часовым поясом приложения.
+3. Проверьте расписание командой `docker compose exec app php artisan schedule:list`.
+4. Выполните `docker compose exec app php artisan schedule:run` один раз. Команда `statistics:send` отправит каждому модератору отдельное письмо «Статистика сайта за ДД.ММ.ГГГГ». При использовании локального SMTP проверьте [Mailpit](http://127.0.0.1:8025/).
+5. Для демонстрации непрерывного запуска используйте `docker compose exec app php artisan schedule:work`. Пока процесс работает, отчёт отправляется каждую минуту. Остановите его сочетанием Ctrl+C. Сервис очереди worker из ЛР № 10 работает отдельно.
+
+Тесты с имитацией почты запускаются командой `docker compose exec app php artisan test --filter DailyStatisticsTest`.
