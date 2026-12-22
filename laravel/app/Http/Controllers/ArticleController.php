@@ -20,7 +20,7 @@ class ArticleController extends Controller
         $this->authorize('viewAny', Article::class);
 
         $articles = Article::query()
-            ->withCount('comments')
+            ->withCount('approvedComments as comments_count')
             ->orderByDesc('date')
             ->orderByDesc('id')
             ->paginate(5);
@@ -63,7 +63,7 @@ class ArticleController extends Controller
     {
         $this->authorize('view', $article);
 
-        return view('galery', ['article' => $article->load('comments')]);
+        return view('galery', ['article' => $article->load('approvedComments')]);
     }
 
     public function edit(Article $article): View

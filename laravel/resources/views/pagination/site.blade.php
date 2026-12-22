@@ -1,5 +1,5 @@
 @if ($paginator->hasPages())
-    <nav class="pagination" aria-label="Страницы новостей">
+    <nav class="pagination" aria-label="Навигация по страницам">
         @if ($paginator->onFirstPage())
             <span class="pagination-disabled" aria-disabled="true">← Назад</span>
         @else

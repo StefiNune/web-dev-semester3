@@ -18,6 +18,9 @@
                     @can('create', \App\Models\Article::class)
                         <a href="{{ route('articles.create') }}" @class(['active' => request()->routeIs('articles.create')])>Создать новость</a>
                     @endcan
+                    @can('moderate')
+                        <a href="{{ route('moderation.index') }}" @class(['active' => request()->routeIs('moderation.*')])>Модерация</a>
+                    @endcan
                     <span class="account-name">{{ auth()->user()->name }} · {{ auth()->user()->role?->name ?? 'Без роли' }}</span>
                     <form class="logout-form" method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -33,7 +36,7 @@
 
     <main class="container main-content">
         <div class="main-inner">
-            @if (session('status'))
+            @if (session('status') && ! session('comment_status'))
                 <div class="status-message" role="status">{{ session('status') }}</div>
             @endif
             @yield('content')

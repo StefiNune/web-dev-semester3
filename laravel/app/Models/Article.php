@@ -28,6 +28,11 @@ class Article extends Model
         'date' => 'date',
     ];
 
+    public function approvedComments(): HasMany
+    {
+        return $this->comments()->where('is_approved', true);
+    }
+
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class)->latest('id');

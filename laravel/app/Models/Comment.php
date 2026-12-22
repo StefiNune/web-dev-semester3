@@ -10,6 +10,8 @@ class Comment extends Model
 {
     use HasFactory;
 
+    protected $casts = ['is_approved' => 'boolean'];
+
     protected $fillable = [
         'article_id',
         'body',

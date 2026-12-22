@@ -14,7 +14,7 @@ class CommentController extends Controller
     {
         $this->authorize('viewAny', Comment::class);
 
-        return view('comments.index', ['article' => $article->load('comments')]);
+        return view('comments.index', ['article' => $article->load('approvedComments')]);
     }
 
     public function create(Article $article): View
@@ -37,11 +37,13 @@ class CommentController extends Controller
         $article->comments()->save($comment);
 
         return redirect()->to(route('articles.show', $article) . '#comments')
-            ->with('status', 'Комментарий добавлен.');
+            ->with('comment_status', true)
+            ->with('status', 'Комментарий ожидает модерации.');
     }
 
     public function show(Article $article, Comment $comment): View
     {
+        abort_unless($comment->is_approved, 404);
         $this->authorize('view', $comment);
 
         return view('comments.show', compact('article', 'comment'));
@@ -50,6 +52,7 @@ class CommentController extends Controller
     public function edit(Article $article, Comment $comment): View
     {
         $this->authorize('update', $comment);
+        abort_unless($comment->is_approved, 404);
 
         return view('comments.edit', compact('article', 'comment'));
     }
@@ -57,11 +60,15 @@ class CommentController extends Controller
     public function update(Request $request, Article $article, Comment $comment): RedirectResponse
     {
         $this->authorize('update', $comment);
+        abort_unless($comment->is_approved, 404);
 
-        $comment->update($this->validateComment($request));
+        $comment->fill($this->validateComment($request));
+        $comment->is_approved = null;
+        $comment->save();
 
         return redirect()->to(route('articles.show', $article) . '#comments')
-            ->with('status', 'Комментарий изменён.');
+            ->with('comment_status', true)
+            ->with('status', 'Комментарий изменён и ожидает модерации.');
     }
 
     public function destroy(Article $article, Comment $comment): RedirectResponse
@@ -71,6 +78,7 @@ class CommentController extends Controller
         $comment->delete();
 
         return redirect()->to(route('articles.show', $article) . '#comments')
+            ->with('comment_status', true)
             ->with('status', 'Комментарий удалён.');
     }
 

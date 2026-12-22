@@ -30,7 +30,7 @@ class CommentCrudTest extends TestCase
     public function test_comments_are_displayed_for_their_article_only(): void
     {
         $article = Article::factory()->create();
-        $comment = Comment::factory()->for($article)->create(['body' => 'Комментарий к этой статье']);
+        $comment = Comment::factory()->for($article)->create(['is_approved' => true, 'body' => 'Комментарий к этой статье']);
         Comment::factory()->create(['body' => 'Комментарий к другой статье']);
 
         $this->get(route('articles.show', $article))
@@ -65,7 +65,7 @@ class CommentCrudTest extends TestCase
             'body' => 'Интересная статья!',
             'article_id' => $other->id,
         ])->assertRedirect(route('articles.show', $article) . '#comments')
-            ->assertSessionHas('status', 'Комментарий добавлен.');
+            ->assertSessionHas('status', 'Комментарий ожидает модерации.');
 
         $this->assertDatabaseHas('comments', [
             'article_id' => $article->id,
@@ -79,7 +79,7 @@ class CommentCrudTest extends TestCase
     public function test_edit_update_and_delete_comment(): void
     {
         $article = Article::factory()->create();
-        $comment = Comment::factory()->for($article)->create();
+        $comment = Comment::factory()->for($article)->create(['is_approved' => true]);
 
         $this->get(route('articles.comments.edit', [$article, $comment]))
             ->assertOk()
@@ -109,7 +109,7 @@ class CommentCrudTest extends TestCase
     public function test_invalid_comment_is_rejected_on_creation_and_update(): void
     {
         $article = Article::factory()->create();
-        $comment = Comment::factory()->for($article)->create();
+        $comment = Comment::factory()->for($article)->create(['is_approved' => true]);
         $invalid = ['author' => '', 'body' => str_repeat('x', 2001)];
 
         $this->from(route('articles.comments.create', $article))

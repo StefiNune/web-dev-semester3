@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\CommentModerationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ArticleController::class, 'index'])->name('home');
@@ -15,6 +16,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::resource('articles', ArticleController::class)->except(['index', 'show']);
     Route::scopeBindings()->group(function () {
         Route::resource('articles.comments', CommentController::class)->except(['index', 'show']);
+    });
+
+    Route::middleware('can:moderate')->prefix('moderation/comments')->name('moderation.')->group(function () {
+        Route::get('/', [CommentModerationController::class, 'index'])->name('index');
+        Route::patch('/{comment}/approve', [CommentModerationController::class, 'approve'])->name('approve');
+        Route::patch('/{comment}/reject', [CommentModerationController::class, 'reject'])->name('reject');
     });
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

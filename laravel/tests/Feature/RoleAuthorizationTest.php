@@ -60,7 +60,7 @@ class RoleAuthorizationTest extends TestCase
     {
         $this->actingAs(User::factory()->create(), 'web');
         $article = Article::factory()->create();
-        $comment = Comment::factory()->for($article)->create();
+        $comment = Comment::factory()->for($article)->create(['is_approved' => true]);
 
         $this->get(route('home'))->assertOk()
             ->assertDontSee('Создать новость')->assertDontSee('Создать статью');
@@ -103,12 +103,16 @@ class RoleAuthorizationTest extends TestCase
         $comment = $reader->comments()->sole();
         $this->assertTrue($comment->user->is($reader));
         $this->assertSame($reader->name, $comment->author);
+        $comment->forceFill(['is_approved' => true])->save();
         $edit = route('articles.comments.edit', [$article, $comment]);
         $url = route('articles.comments.show', [$article, $comment]);
         $this->get($url)->assertSee($edit)->assertSee('Удалить');
         $this->get($edit)->assertOk()->assertDontSee('name="author"', false);
         $this->put($url, ['body' => 'Новый текст', 'user_id' => $other->id])->assertRedirect();
         $this->assertSame('Новый текст', $comment->refresh()->body);
+        $this->assertNull($comment->is_approved);
+        $this->get($url)->assertNotFound();
+        $comment->forceFill(['is_approved' => true])->save();
         $this->assertTrue($comment->user->is($reader));
 
         // Sanctum хранит пользователя до конца запроса. Начинаем отдельную сессию.
@@ -138,7 +142,7 @@ class RoleAuthorizationTest extends TestCase
     {
         $moderator = User::factory()->moderator()->create();
         $article = Article::factory()->create();
-        $comment = Comment::factory()->for($article)->create();
+        $comment = Comment::factory()->for($article)->create(['is_approved' => true]);
 
         $this->assertTrue(Gate::forUser($moderator)->allows('moderate'));
         $this->assertTrue(Gate::forUser($moderator)->allows('create', Article::class));

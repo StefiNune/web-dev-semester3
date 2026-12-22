@@ -1,6 +1,9 @@
 <section class="comments-section" id="comments">
+    @if (session('comment_status'))
+        <div class="status-message" role="status">{{ session('status') }}</div>
+    @endif
     <div class="comments-heading">
-        <h2>Комментарии ({{ $article->comments->count() }})</h2>
+        <h2>Комментарии ({{ $article->approvedComments->count() }})</h2>
         @can('create', \App\Models\Comment::class)
             <a class="button" href="{{ route('articles.comments.create', $article) }}">Добавить комментарий</a>
         @else
@@ -8,7 +11,7 @@
         @endcan
     </div>
 
-    @forelse ($article->comments as $comment)
+    @forelse ($article->approvedComments as $comment)
         <article class="comment-card" id="comment-{{ $comment->id }}">
             <div class="comment-meta">
                 <a class="comment-author" href="{{ route('articles.comments.show', [$article, $comment]) }}">{{ $comment->author }}</a>

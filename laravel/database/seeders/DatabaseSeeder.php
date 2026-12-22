@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
 
         if (Comment::query()->doesntExist()) {
             Article::query()->each(function (Article $article) {
-                Comment::factory()->for($article)->count(2)->create();
+                Comment::factory()->for($article)->count(2)->create(['is_approved' => true]);
             });
         }
     }
