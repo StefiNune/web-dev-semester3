@@ -1,19 +1,25 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\API\ArticleController;
+use App\Http\Controllers\API\AuthController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
-|
-*/
+Route::name('api.')->group(function () {
+    Route::get('/signin', [AuthController::class, 'create'])->name('signin');
+    Route::post('/signin', [AuthController::class, 'registration'])->name('register');
+    Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'authenticate'])->middleware('throttle:10,1')->name('authenticate');
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+    Route::get('/', [ArticleController::class, 'index'])->name('home');
+    Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
+    Route::middleware('article.view')->group(function () {
+        Route::get('/articles/{article}', [ArticleController::class, 'show'])->whereNumber('article')->name('articles.show');
+        Route::get('/galery/{article}', [ArticleController::class, 'show'])->whereNumber('article')->name('galery');
+    });
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/user', [AuthController::class, 'user'])->name('user');
+        Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+        Route::resource('articles', ArticleController::class)->except(['index', 'show']);
+    });
 });

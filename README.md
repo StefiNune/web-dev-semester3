@@ -208,3 +208,34 @@ docker compose exec app php artisan tinker --execute='dump(DB::table("cache")->w
 5. Для демонстрации непрерывного запуска используйте `docker compose exec app php artisan schedule:work`. Пока процесс работает, отчёт отправляется каждую минуту. Остановите его сочетанием Ctrl+C. Сервис очереди worker из ЛР № 10 работает отдельно.
 
 Тесты с имитацией почты запускаются командой `docker compose exec app php artisan test --filter DailyStatisticsTest`.
+
+## Лабораторная работа № 15 — REST API
+
+Маршруты аутентификации и статей описаны в `laravel/routes/api.php`. Контроллеры в `app/Http/Controllers/API` возвращают JSON. Веб-страницы остались доступны через `web.php`. Оба интерфейса используют общую валидацию и правила работы со статьями.
+
+На настроенном проекте откройте [список новостей](http://127.0.0.1:8001/api/articles). Запросы с телом отправляйте с заголовками `Content-Type: application/json` и `Accept: application/json`.
+
+| Метод | Путь | Результат |
+| --- | --- | --- |
+| GET | /api/signin, /api/login | Поля регистрации и входа |
+| POST | /api/signin | Регистрация читателя по name, email, password |
+| POST | /api/login | Вход по email и password, выдача токена Sanctum на сутки |
+| GET | /api/user | Профиль владельца токена |
+| POST | /api/logout | Отзыв текущего токена |
+| GET | /api, /api/articles?page=2 | Новости с пагинацией |
+| GET | /api/articles/{id}, /api/galery/{id} | Статья с одобренными комментариями |
+| GET | /api/articles/create, /api/articles/{id}/edit | Данные для создания или редактирования |
+| POST | /api/articles | Создание статьи, код 201 и заголовок Location |
+| PUT, PATCH | /api/articles/{id} | Полная или частичная замена полей |
+| DELETE | /api/articles/{id} | Удаление статьи |
+
+Для профиля, выхода и управления статьями нужен заголовок `Authorization: Bearer <token>`. Управлять статьями может только модератор. Запрос без авторизации получает 401, при недостаточных правах — 403, для отсутствующей статьи — 404, при ошибках валидации — 422.
+
+### Проверка в Postman
+
+1. Через Import откройте [коллекцию ЛР № 15](postman/LR15.postman_collection.json).
+2. В локальных переменных окружения задайте `baseUrl` (по умолчанию `http://127.0.0.1:8001/api`), `moderatorEmail` и `moderatorPassword` для входа на сайт. Не публикуйте значения учётных данных.
+3. Откройте Run collection и запустите запросы по порядку. Коллекция сохраняет токены и идентификатор созданной статьи между запросами. В ней 24 запроса и 31 проверка.
+4. Для полного прогона используйте тестовую базу и тестовую почту. Коллекция регистрирует читателя, создаёт, изменяет и удаляет свою статью. Регистрация остаётся в базе. Публикация запускает обычные уведомления сайта.
+
+Для проверки без изменений в локальной базе выполните `docker compose exec app php artisan test --filter BackendApiTest`. Список маршрутов доступен по команде `docker compose exec app php artisan route:list --path=api`.
