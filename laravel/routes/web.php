@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\ArticleNotificationController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentModerationController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/{comment}/approve', [CommentModerationController::class, 'approve'])->name('approve');
         Route::patch('/{comment}/reject', [CommentModerationController::class, 'reject'])->name('reject');
     });
+
+    Route::post('/notifications/{notification}/open', [ArticleNotificationController::class, 'open'])
+        ->whereUuid('notification')->name('notifications.open');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });

@@ -7,8 +7,12 @@ use App\Jobs\VeryLongJob;
 use App\Models\Article;
 use App\Models\Role;
 use App\Models\User;
+use App\Notifications\ArticlePublished;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -41,7 +45,18 @@ class ArticleController extends Controller
     {
         $this->authorize('create', Article::class);
 
-        $article = Article::create($this->validateArticle($request));
+        $data = $this->validateArticle($request);
+        $article = DB::transaction(function () use ($data, $request) {
+            $article = Article::create($data);
+
+            User::whereRelation('role', 'slug', Role::READER)
+                ->whereKeyNot($request->user()->id)
+                ->chunkById(100, function ($readers) use ($article) {
+                    Notification::send($readers, new ArticlePublished($article));
+                });
+
+            return $article;
+        });
 
         NewArticleEvent::dispatch($article);
 
@@ -84,7 +99,12 @@ class ArticleController extends Controller
     {
         $this->authorize('delete', $article);
 
-        $article->delete();
+        DB::transaction(function () use ($article) {
+            DatabaseNotification::where('type', ArticlePublished::class)
+                ->where('data->article_id', $article->id)
+                ->delete();
+            $article->delete();
+        });
 
         return redirect()->route('home')
             ->with('status', 'Статья удалена.');

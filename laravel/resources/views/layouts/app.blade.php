@@ -23,6 +23,12 @@
                     @can('moderate')
                         <a href="{{ route('moderation.index') }}" @class(['active' => request()->routeIs('moderation.*')])>Модерация</a>
                     @endcan
+                    @if (auth()->user()->hasRole(\App\Models\Role::READER))
+                        @include('layouts.notifications', [
+                            'notices' => auth()->user()->unreadNotifications()
+                                ->where('type', \App\Notifications\ArticlePublished::class)->get(),
+                        ])
+                    @endif
                     <span class="account-name">{{ auth()->user()->name }} · {{ auth()->user()->role?->name ?? 'Без роли' }}</span>
                     <form class="logout-form" method="POST" action="{{ route('logout') }}">
                         @csrf
