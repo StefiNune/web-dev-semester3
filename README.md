@@ -87,3 +87,30 @@ MAIL_FROM_NAME="${APP_NAME}"
 Поле `comments.is_approved` хранит решение модератора. Значение `NULL` означает ожидание, `true` — публикацию, `false` — отказ. Отклонённые записи остаются в базе. Маршруты очереди защищены проверками `auth:sanctum` и `can:moderate`. Повторное решение по проверенному комментарию возвращает HTTP 409.
 
 Тесты модерации запускаются командой `docker compose exec app php artisan test --filter CommentModerationTest`.
+
+## Лабораторная работа № 10 — отправка писем через очередь
+
+В этой ветке после сохранения статьи `ArticleController::store` ставит в очередь отдельное задание `VeryLongJob` для каждого модератора. Задание получает идентификаторы статьи и получателя. В методе `handle` оно проверяет, что статья существует и пользователь по-прежнему модератор, затем отправляет письмо через SMTP.
+
+### Запуск
+
+В локальном `laravel/.env` задайте `QUEUE_CONNECTION=database` и настройте SMTP по инструкции ЛР № 8. Для проверки без внешней отправки используйте Mailpit. Миграция таблицы `jobs` уже создана командой `php artisan queue:table`. Выполните в корне настроенного проекта:
+
+```powershell
+docker compose up -d app mailpit
+docker compose exec app php artisan config:clear
+docker compose exec app php artisan migrate
+docker compose up -d worker
+```
+
+Сервис `worker` запускает `php artisan queue:work database`. При ошибке SMTP обработчик повторяет попытку через 30 секунд, всего до трёх попыток. После изменения кода или настроек почты перезапустите его командой `docker compose restart worker`.
+
+### Демонстрация
+
+1. Остановите обработчик командой `docker compose stop worker`.
+2. Войдите под модератором и создайте статью. Сайт откроет её сразу.
+3. Проверьте размер очереди командой `docker compose exec app php artisan queue:monitor database:default`.
+4. Выполните `docker compose start worker`, затем `docker compose logs --tail 10 worker`. В журнале будут видны запуск задания и отметка DONE.
+5. Проверьте письмо и повторите проверку размера очереди. Список неудачных заданий показывает `docker compose exec app php artisan queue:failed`.
+
+Перед переходом на предыдущие ветки остановите обработчик командой `docker compose stop worker`.

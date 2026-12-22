@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\VeryLongJob;
 use App\Mail\ArticleCreated;
 use App\Models\Article;
 use App\Models\User;
@@ -57,6 +58,38 @@ class ArticleCrudTest extends TestCase
             ->assertOk()
             ->assertSee($data['name'])
             ->assertSee(asset('full.jpeg'));
+    }
+
+    public function test_database_worker_sends_notification_only_after_processing_job(): void
+    {
+        config(['queue.default' => 'database']);
+        $moderator = auth()->user();
+        User::factory()->create();
+
+        $this->post(route('articles.store'), $this->articleData())->assertRedirect();
+        $article = Article::sole();
+        $this->assertDatabaseCount('jobs', 1);
+        Mail::assertNothingSent();
+
+        $this->artisan('queue:work', ['connection' => 'database', '--once' => true])->assertSuccessful();
+        $this->assertDatabaseCount('jobs', 0);
+        $this->assertDatabaseCount('failed_jobs', 0);
+        Mail::assertSent(ArticleCreated::class, fn ($mail) =>
+            $mail->article->is($article) && $mail->hasTo($moderator));
+    }
+
+    public function test_job_skips_missing_article_or_revoked_moderator_role(): void
+    {
+        $article = Article::factory()->create();
+        $moderator = User::factory()->moderator()->create();
+        $job = new VeryLongJob($article->id, $moderator->id);
+        $moderator->role()->dissociate()->save();
+        $job->handle();
+
+        $job = new VeryLongJob($article->id, auth()->id());
+        $article->delete();
+        $job->handle();
+        Mail::assertNothingSent();
     }
 
     public function test_only_moderators_receive_individual_emails_after_creation(): void

@@ -6,6 +6,7 @@ services:
     ports:
       - '127.0.0.1:8025:8025'
   app:
+    image: lr3-laravel-app
     build: .
     container_name: lr3-laravel
     init: true
@@ -14,9 +15,18 @@ services:
       COMPOSER_ALLOW_SUPERUSER: '1'
     ports:
       - '127.0.0.1:8001:8000'
-    volumes:
+    volumes: &app-volumes
       - ./laravel:/workspace/app
       - vendor:/workspace/app/vendor
     command: [php, artisan, serve, '--host=0.0.0.0', '--port=8000']
+  worker:
+    image: lr3-laravel-app
+    pull_policy: never
+    depends_on:
+      - app
+    init: true
+    restart: unless-stopped
+    volumes: *app-volumes
+    command: [php, artisan, 'queue:work', database, '--sleep=2', '--tries=3', '--backoff=30', '--timeout=60', '--verbose']
 volumes:
   vendor:
