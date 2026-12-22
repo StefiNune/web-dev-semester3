@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ArticleCreated;
 use App\Models\Article;
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Illuminate\View\View;
 
 class ArticleController extends Controller
@@ -39,8 +44,19 @@ class ArticleController extends Controller
 
         $article = Article::create($this->validateArticle($request));
 
-        return redirect()->route('articles.show', $article)
-            ->with('status', 'Статья создана.');
+        $moderators = User::whereRelation('role', 'slug', Role::MODERATOR)->get();
+        $status = 'Статья создана.';
+
+        foreach ($moderators as $moderator) {
+            try {
+                Mail::to($moderator)->send(new ArticleCreated($article));
+            } catch (TransportExceptionInterface $exception) {
+                report($exception);
+                $status = 'Статья создана. Не все уведомления удалось отправить.';
+            }
+        }
+
+        return redirect()->route('articles.show', $article)->with('status', $status);
     }
 
     public function show(Article $article): View

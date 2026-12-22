@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Mail\ArticleCreated;
 use App\Models\Article;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class ArticleCrudTest extends TestCase
@@ -13,6 +15,7 @@ class ArticleCrudTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Mail::fake();
         $this->actingAs(User::factory()->moderator()->create(), 'web');
     }
 
@@ -56,6 +59,27 @@ class ArticleCrudTest extends TestCase
             ->assertSee(asset('full.jpeg'));
     }
 
+    public function test_only_moderators_receive_individual_emails_after_creation(): void
+    {
+        $moderators = [auth()->user(), User::factory()->moderator()->create()];
+        $reader = User::factory()->create();
+        $this->post(route('articles.store'), $this->articleData())->assertRedirect();
+        $article = Article::sole();
+
+        Mail::assertSent(ArticleCreated::class, 2);
+        foreach ($moderators as $moderator) {
+            Mail::assertSent(ArticleCreated::class, fn (ArticleCreated $mail) =>
+                $mail->article->is($article) && $mail->hasTo($moderator)
+                && count($mail->to) === 1 && ! $mail->hasTo($reader));
+        }
+
+        $mail = new ArticleCreated($article);
+        $mail->assertSeeInHtml($article->name);
+        $mail->assertSeeInHtml($article->short_desc);
+        $mail->assertSeeInHtml(route('articles.show', $article));
+        $mail->assertHasSubject('Новая статья — '.$article->name);
+    }
+
     public function test_edit_form_and_update_article(): void
     {
         $article = Article::factory()->create();
@@ -73,6 +97,7 @@ class ArticleCrudTest extends TestCase
             ->assertRedirect(route('articles.show', $article))
             ->assertSessionHas('status', 'Изменения сохранены.');
 
+        Mail::assertNothingSent();
         $this->assertSame($data['date'], $article->fresh()->date->format('Y-m-d'));
         unset($data['date']);
         $this->assertDatabaseHas('articles', $data + [
@@ -109,6 +134,7 @@ class ArticleCrudTest extends TestCase
             ->assertRedirect(route('articles.create'))
             ->assertSessionHasErrors(['name', 'date', 'preview_image', 'short_desc', 'description']);
 
+        Mail::assertNothingSent();
         $this->assertDatabaseCount('articles', 0);
     }
 
