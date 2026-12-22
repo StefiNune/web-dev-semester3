@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') — {{ config('app.name') }}</title>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
+    <div id="app"></div>
     <header class="site-header">
         <div class="container header-content">
             <a class="brand" href="{{ route('home') }}">Веб-практика<span>.</span></a>

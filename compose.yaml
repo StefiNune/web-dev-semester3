@@ -1,5 +1,13 @@
 name: lr3-laravel
 services:
+  soketi:
+    image: quay.io/soketi/soketi:1.6-16-debian
+    restart: unless-stopped
+    env_file:
+      - path: ./laravel/.env.soketi
+        required: false
+    ports:
+      - '127.0.0.1:6001:6001'
   mailpit:
     image: axllent/mailpit:v1.27
     restart: unless-stopped

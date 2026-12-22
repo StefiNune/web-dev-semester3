@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NewArticleEvent;
 use App\Jobs\VeryLongJob;
 use App\Models\Article;
 use App\Models\Role;
@@ -41,6 +42,8 @@ class ArticleController extends Controller
         $this->authorize('create', Article::class);
 
         $article = Article::create($this->validateArticle($request));
+
+        NewArticleEvent::dispatch($article);
 
         $moderatorIds = User::whereRelation('role', 'slug', Role::MODERATOR)->pluck('id');
         foreach ($moderatorIds as $moderatorId) {

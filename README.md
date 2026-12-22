@@ -114,3 +114,43 @@ docker compose up -d worker
 5. Проверьте письмо и повторите проверку размера очереди. Список неудачных заданий показывает `docker compose exec app php artisan queue:failed`.
 
 Перед переходом на предыдущие ветки остановите обработчик командой `docker compose stop worker`.
+
+## Лабораторная работа № 11 — уведомления без перезагрузки
+
+После сохранения статьи `ArticleController::store` вызывает `NewArticleEvent`. Интерфейс `ShouldBroadcast` передаёт событие в очередь. Метод `broadcastOn()` выбирает публичный канал `articles`, а `broadcastWith()` передаёт только идентификатор и название статьи. Laravel Echo и Pusher JS подписываются на этот канал. Компонент `resources/js/components/App.vue` показывает посетителю ссылку на статью. Оповещение доступно и гостям.
+
+### Показ на настроенном компьютере
+
+Выполните `docker compose up -d`. Оставьте [страницу «О нас»](http://127.0.0.1:8001/about) открытой. Во второй вкладке войдите как модератор и создайте новость. В первой вкладке без перезагрузки появится уведомление. Нажмите на название, чтобы перейти к статье. Команда `docker compose logs --tail 10 worker` покажет обработку события.
+
+### Первичная настройка
+
+Для обеих конфигураций в `laravel/.env` нужны `QUEUE_CONNECTION=database`, `BROADCAST_DRIVER=pusher` и `PUSHER_APP_CLUSTER=eu`. Переменные VITE берутся из `.env.example`. Секрет приложения нельзя передавать в VITE.
+
+**Облачный Pusher Channels.** Скопируйте из приложения Pusher в кластере eu значения `PUSHER_APP_ID`, `PUSHER_APP_KEY` и `PUSHER_APP_SECRET`. Оставьте `PUSHER_HOST` и `VITE_PUSHER_HOST` пустыми. Используйте `PUSHER_SCHEME=https` и `PUSHER_PORT=443`. Контейнер soketi в этом режиме не требуется.
+
+**Локальный показ без облачной учётной записи.** В Docker работает совместимый с Pusher сервер Soketi. Задайте в `laravel/.env` собственные локальные значения `PUSHER_APP_ID`, `PUSHER_APP_KEY` и `PUSHER_APP_SECRET`. Скопируйте эти три значения соответственно в `SOKETI_DEFAULT_APP_ID`, `SOKETI_DEFAULT_APP_KEY` и `SOKETI_DEFAULT_APP_SECRET` в отдельном файле `laravel/.env.soketi`. Храните оба файла только локально. Дополнительно задайте в `laravel/.env` следующие параметры.
+
+```dotenv
+PUSHER_HOST=soketi
+PUSHER_PORT=6001
+PUSHER_SCHEME=http
+VITE_PUSHER_HOST=127.0.0.1
+VITE_PUSHER_PORT=6001
+VITE_PUSHER_SCHEME=http
+```
+
+Команды из корня проекта после настройки базы и окружения:
+
+```powershell
+docker compose up -d app soketi
+docker compose exec app composer install
+docker compose exec app php artisan config:clear
+docker compose exec app php artisan migrate
+docker compose up -d worker
+docker compose restart worker
+npm.cmd --prefix laravel ci
+npm.cmd --prefix laravel run build
+```
+
+Для автоматической пересборки при разработке запустите в отдельном терминале `npm.cmd --prefix laravel run watch`. После смены настроек VITE заново соберите фронтенд и обновите открытые страницы. Перед переходом на предыдущую ветку остановите watch через Ctrl+C и выполните `docker compose stop worker soketi`.

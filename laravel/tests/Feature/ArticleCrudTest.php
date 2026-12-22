@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Events\NewArticleEvent;
 use App\Jobs\VeryLongJob;
 use App\Mail\ArticleCreated;
 use App\Models\Article;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Broadcasting\Channel;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -60,8 +64,31 @@ class ArticleCrudTest extends TestCase
             ->assertSee(asset('full.jpeg'));
     }
 
+    public function test_only_new_articles_broadcast_a_public_link(): void
+    {
+        Event::fake([NewArticleEvent::class]);
+        $this->post(route('articles.store'), [])->assertSessionHasErrors();
+        Event::assertNotDispatched(NewArticleEvent::class);
+
+        $this->post(route('articles.store'), $this->articleData())->assertRedirect();
+        $article = Article::sole();
+        Event::assertDispatched(NewArticleEvent::class, function (NewArticleEvent $event) use ($article) {
+            $this->assertInstanceOf(ShouldBroadcast::class, $event);
+            $this->assertSame(Channel::class, $event->broadcastOn()::class);
+            $this->assertSame('articles', $event->broadcastOn()->name);
+            $this->assertSame(['article' => ['id' => $article->id, 'name' => $article->name]], $event->broadcastWith());
+
+            return $event->article->is($article);
+        });
+
+        $this->put(route('articles.update', $article), ['name' => 'Изменение'] + $this->articleData())
+            ->assertRedirect();
+        Event::assertDispatchedTimes(NewArticleEvent::class, 1);
+    }
+
     public function test_database_worker_sends_notification_only_after_processing_job(): void
     {
+        Event::fake([NewArticleEvent::class]);
         config(['queue.default' => 'database']);
         $moderator = auth()->user();
         User::factory()->create();
